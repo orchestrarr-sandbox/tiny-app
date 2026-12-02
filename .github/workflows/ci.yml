@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm ci
+      - name: Syntax check (no build step exists)
+        run: for f in *.js test/*.js; do node --check "$f"; done
+      - name: Test
+        run: npm test
+      - name: Lint (ESLint, pinned, no project config)
+        run: >
+          npx --yes eslint@9.39.5 --no-config-lookup
+          --global require,module,process,console,__dirname
+          --rule '{"no-undef":"error","no-unused-vars":"error","no-redeclare":"error","no-dupe-keys":"error","no-unreachable":"error","no-empty":"error","no-const-assign":"error"}'
+          .
