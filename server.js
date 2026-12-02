@@ -1,15 +1,10 @@
-// A tiny application of the test bed: it answers on /health and says hello. It has no test and no pipeline on purpose.
+// A tiny application of the test bed: it answers on /health and says hello. It has a test and no pipeline on purpose.
 const http = require('http');
-const _ = require('lodash');
+const { greeting } = require('./greeting');
 
 const server = http.createServer((request, response) => {
-  if (request.url === '/health') {
-    response.writeHead(200, { 'Content-Type': 'text/plain' });
-    response.end('ok');
-    return;
-  }
   response.writeHead(200, { 'Content-Type': 'text/plain' });
-  response.end(_.capitalize('hello from the tiny application'));
+  response.end(request.url === '/health' ? 'ok' : greeting());
 });
 
 server.listen(process.env.PORT || 3000);
