@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install
+        run: npm ci
+      - name: Syntax check
+        run: |
+          for f in server.js greeting.js test/*.js; do node --check "$f"; done
+      - name: Test
+        run: npm test
+      - name: Lint (ESLint recommended, pinned)
+        run: npx --yes eslint@8.57.1 .
+        env:
+          ESLINT_USE_FLAT_CONFIG: "false"
